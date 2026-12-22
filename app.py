@@ -13,7 +13,7 @@ from flask import Flask, render_template
 # TODO (Partie B) : remplacer enregistrer_vente, total_par_categorie et
 # historique par RegistreVentes (importé depuis magasin)
 from magasin import (Employe, Succursale, Region, Compagnie,
-                     enregistrer_vente, total_par_categorie, historique)
+                     RegistreVentes)
 
 app = Flask(__name__)
 
@@ -22,46 +22,46 @@ app = Flask(__name__)
 # TODO (Partie B) : remplacer chaque appel à enregistrer_vente(...)
 # par RegistreVentes().enregistrer(...)
 
-enregistrer_vente("Alice",  59.99, "Jeux vidéo")
-enregistrer_vente("Alice",  24.50, "Cartes à collectionner")
-enregistrer_vente("Alice", 119.00, "Jeux vidéo")
-enregistrer_vente("Bob",    89.99, "Jeux vidéo")
-enregistrer_vente("Bob",    34.25, "Jeux de société")
-enregistrer_vente("Carol",  44.00, "Jeux de société")
-enregistrer_vente("Carol",  12.75, "Cartes à collectionner")
-enregistrer_vente("David",  79.99, "Jeux vidéo")
-enregistrer_vente("David",  19.99, "Cartes à collectionner")
-enregistrer_vente("Emma",   64.50, "Jeux de société")
-enregistrer_vente("Emma",   29.99, "Jeux vidéo")
-enregistrer_vente("Félix",  15.00, "Cartes à collectionner")
+RegistreVentes().enregistrer("Alice", 59.99, "Jeux vidéo")
+RegistreVentes().enregistrer("Alice", 24.50, "Cartes à collectionner")
+RegistreVentes().enregistrer("Alice", 119.00, "Jeux vidéo")
+RegistreVentes().enregistrer("Bob", 89.99, "Jeux vidéo")
+RegistreVentes().enregistrer("Bob", 34.25, "Jeux de société")
+RegistreVentes().enregistrer("Carol", 44.00, "Jeux de société")
+RegistreVentes().enregistrer("Carol", 12.75, "Cartes à collectionner")
+RegistreVentes().enregistrer("David", 79.99, "Jeux vidéo")
+RegistreVentes().enregistrer("David", 19.99, "Cartes à collectionner")
+RegistreVentes().enregistrer("Emma", 64.50, "Jeux de société")
+RegistreVentes().enregistrer("Emma", 29.99, "Jeux vidéo")
+RegistreVentes().enregistrer("Félix", 15.00, "Cartes à collectionner")
 
 
 # ── Données : hiérarchie ───────────────────────────────────
 montreal = Succursale("Montréal-Centre")
-montreal.ajouter(Employe("Alice"))
-montreal.ajouter(Employe("Bob"))
+montreal.ajouter_employe(Employe("Alice"))
+montreal.ajouter_employe(Employe("Bob"))
 
 laval = Succursale("Laval")
-laval.ajouter(Employe("Carol"))
+laval.ajouter_employe(Employe("Carol"))
 
 quebec_ville = Succursale("Québec-Ville")
-quebec_ville.ajouter(Employe("David"))
+quebec_ville.ajouter_employe(Employe("David"))
 
 ottawa = Succursale("Ottawa")
-ottawa.ajouter(Employe("Emma"))
-ottawa.ajouter(Employe("Félix"))
+ottawa.ajouter_employe(Employe("Emma"))
+ottawa.ajouter_employe(Employe("Félix"))
 
 region_quebec = Region("Québec")
-region_quebec.ajouter(montreal)
-region_quebec.ajouter(laval)
-region_quebec.ajouter(quebec_ville)
+region_quebec.ajouter_succursale(montreal)
+region_quebec.ajouter_succursale(laval)
+region_quebec.ajouter_succursale(quebec_ville)
 
 region_ontario = Region("Ontario")
-region_ontario.ajouter(ottawa)
+region_ontario.ajouter_succursale(ottawa)
 
 compagnie = Compagnie("GameZone Inc.")
-compagnie.ajouter(region_quebec)
-compagnie.ajouter(region_ontario)
+compagnie.ajouter_region(region_quebec)
+compagnie.ajouter_region(region_ontario)
 
 
 
@@ -98,7 +98,7 @@ def index():
     # et RegistreVentes().historique()
     categories = [
         {"nom": nom, "total": _argent(total)}
-        for nom, total in sorted(total_par_categorie().items())
+        for nom, total in sorted(RegistreVentes().total_par_categorie().items())
     ]
     return render_template(
         "index.html",
@@ -106,7 +106,7 @@ def index():
         total=_argent(compagnie.ventes_totales()),
         nb_transactions=compagnie.nombre_transactions(),
         categories=categories,
-        nb_historique=len(historique()),
+        nb_historique=len(RegistreVentes().historique()),
     )
 
 

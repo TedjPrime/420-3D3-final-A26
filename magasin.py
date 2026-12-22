@@ -13,22 +13,42 @@ from abc import ABC, abstractmethod
 # Registre des ventes (liste globale + fonctions libres)
 # ============================================================
 
-_ventes = []   # chaque vente : {"employe": str, "montant": float, "categorie": str}
 
+# patron singleton
+class RegistreVentes:
+    _instance = None
 
-def enregistrer_vente(employe_nom: str, montant: float, categorie: str) -> None:
-    _ventes.append({"employe": employe_nom, "montant": montant, "categorie": categorie})
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._ventes = []
+        return cls._instance
 
+    def enregistrer(self, employe_nom: str, montant: float, categorie: str) -> None:
+        self._ventes.append({"employe": employe_nom, "montant": montant, "categorie": categorie})
 
-def total_par_categorie() -> dict:
-    totaux = {}
-    for v in _ventes:
-        totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
-    return totaux
+    def total_par_categorie(self) -> dict:
+        totaux = {}
+        for v in self._ventes:
+            totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
+        return totaux
 
+    def historique(self) -> list:
+        return list(self._ventes)
 
-def historique() -> list:
-    return list(_ventes)
+    def ventes_par_employe(self, employe_nom: str) -> float:
+        total = 0.0
+        for v in self._ventes:
+            if v["employe"] == employe_nom:
+                total += v["montant"]
+        return total
+
+    def transactions_par_employe(self, employe_nom: str) -> int:
+        count = 0
+        for v in self._ventes:
+            if v["employe"] == employe_nom:
+                count += 1
+        return count
 
 
 # patron composite
@@ -61,30 +81,20 @@ class ComposantVentes(ABC):
 class Employe(ComposantVentes):
     def __init__(self, nom: str):
         super().__init__(nom)
-        self._ventes = []
 
     @property
     def nom(self) -> str:
         return self._nom
 
     def ventes_totales(self) -> float:
-        total = 0.0
-        for v in _ventes:
-            if v["employe"] == self._nom:
-                total += v["montant"]
-        return total
+        return RegistreVentes().ventes_par_employe(self._nom)
 
     def nombre_transactions(self) -> int:
-        count = 0
-        for v in _ventes:
-            if v["employe"] == self._nom:
-                count += 1
-        return count
+        return RegistreVentes().transactions_par_employe(self._nom)
 
     def afficher(self, indent: int = 0) -> None:
         prefix = "  " * indent
         print(f"{prefix}👤 {self._nom} — {self.ventes_totales():.2f} $ ({self.nombre_transactions()} transactions)")
-
 
 # ============================================================
 # Succursale
@@ -197,11 +207,11 @@ class Compagnie(ComposantVentes):
 
 if __name__ == "__main__":
     # Ventes
-    enregistrer_vente("Alice", 59.99, "Jeux vidéo")
-    enregistrer_vente("Alice", 24.50, "Cartes à collectionner")
-    enregistrer_vente("Bob",   89.99, "Jeux vidéo")
-    enregistrer_vente("Carol", 44.00, "Jeux de société")
-    enregistrer_vente("Carol", 12.75, "Cartes à collectionner")
+    RegistreVentes().enregistrer("Alice", 59.99, "Jeux vidéo")
+    RegistreVentes().enregistrer("Alice", 24.50, "Cartes à collectionner")
+    RegistreVentes().enregistrer("Bob",   89.99, "Jeux vidéo")
+    RegistreVentes().enregistrer("Carol", 44.00, "Jeux de société")
+    RegistreVentes().enregistrer("Carol", 12.75, "Cartes à collectionner")
 
     # Employés
     alice = Employe("Alice")
@@ -229,4 +239,4 @@ if __name__ == "__main__":
     print()
     print(f"Ventes totales : {gamezone.ventes_totales():.2f} $")
     print(f"Nombre de transactions : {gamezone.nombre_transactions()}")
-    print(f"Totaux par catégorie : {total_par_categorie()}")
+    print(f"Totaux par catégorie : {RegistreVentes().total_par_categorie()}")
