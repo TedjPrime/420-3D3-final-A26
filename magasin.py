@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 # ============================================================
 # magasin.py
 # Système de gestion des ventes — GameZone Inc.
@@ -30,13 +31,37 @@ def historique() -> list:
     return list(_ventes)
 
 
+# patron composite
+class ComposantVentes(ABC):
+    def __init__(self, nom: str):
+        self._nom = nom
+
+    @property
+    def nom(self) -> str:
+        return self._nom
+
+    @abstractmethod
+    def ventes_totales(self) -> float:
+        pass
+
+    @abstractmethod
+    def nombre_transactions(self) -> int:
+        pass
+
+    @abstractmethod
+    def afficher(self, indent: int = 0) -> None:
+        pass
+
+
+
 # ============================================================
 # Employe
 # ============================================================
 
-class Employe:
+class Employe(ComposantVentes):
     def __init__(self, nom: str):
-        self._nom = nom
+        super().__init__(nom)
+        self._ventes = []
 
     @property
     def nom(self) -> str:
@@ -65,9 +90,9 @@ class Employe:
 # Succursale
 # ============================================================
 
-class Succursale:
+class Succursale(ComposantVentes):
     def __init__(self, nom: str):
-        self._nom = nom
+        super().__init__(nom)
         self._employes = []
 
     @property
@@ -100,9 +125,9 @@ class Succursale:
 # Region
 # ============================================================
 
-class Region:
+class Region(ComposantVentes):
     def __init__(self, nom: str):
-        self._nom = nom
+        super().__init__(nom)
         self._succursales = []
 
     @property
@@ -135,9 +160,9 @@ class Region:
 # Compagnie
 # ============================================================
 
-class Compagnie:
+class Compagnie(ComposantVentes):
     def __init__(self, nom: str):
-        self._nom = nom
+        super().__init__(nom)
         self._regions = []
 
     @property
